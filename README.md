@@ -5,7 +5,7 @@ ERPNext v16 + Stripe Billing. Each successful monthly charge becomes a
 `Donation` record, so donor reporting keeps working after the move off Shopify.
 
 Built for the Glia Shopify → ERPNext migration; pairs with
-[`glia-guest-checkout`](https://github.com/GliaX/glia-guest-checkout) (anonymous
+[`glia-guest-checkout`](https://github.com/GliaX/erpnext-glia-guest-checkout) (anonymous
 one-off shop/donation checkout) but is independent of it.
 
 ---
@@ -59,7 +59,7 @@ that invoice id.
 ## Install
 
 ```sh
-bench get-app https://github.com/GliaX/glia-donations --branch v0.1.0
+bench get-app https://github.com/GliaX/erpnext-glia-donations --branch v0.1.0
 bench --site <site> install-app glia_donations
 bench --site <site> migrate  # applies the Donation custom fields
 ```
