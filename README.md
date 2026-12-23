@@ -95,6 +95,48 @@ bench --site <site> execute glia_donations.api.start_recurring_donation \
 Webhook handling can be exercised with synthetic events signed with the same
 secret (`t=<ts>`, `v1=HMAC_SHA256(secret, "<ts>.<payload>")`).
 
+## Donor thank-you automation (v0.4.0)
+
+`glia_donations.thank_you` sends the branded Email Builder templates from
+ERPNext for every new `Donation` (Shopify, Patreon, LaunchGood, Website once
+enabled in Donation Settings):
+
+- **One-time** → `Thank you - one time donation auto-reply`
+- **Recurring** → `Recurring Giving - Monthly Donor`, first charge/subscription
+  start only (not later monthly charges)
+- **One thank-you per Contact**; skipped if suppressed (`Contact.unsubscribed`,
+  `Do Not Contact`, global/Contact-scoped `Email Unsubscribe`, bounces), no
+  email, or synthetic `Donation Boost`. Campaign-level unsubscribes are ignored
+  and never modified.
+- **Receipts are separate**: only Donation sources listed in the
+  `thank_you_receipt_sources` setting (default `Website`, our own platform) get
+  the existing Glia receipt. Shopify/Patreon/LaunchGood issue their own.
+- The worker (`process_donation`) is enqueued by the `Donation.after_insert`
+  hook only after `thank_you_enabled` is on and the `thank_you_activation`
+  timestamp has passed; a 15-minute scheduled sweep retries missed/failed rows.
+
+**HVD follow-up:** gifts ≥ 1,000 CAD (or a major-donor contact) are marked and
+a `Task Thank You: ` work package is created in OpenProject (default project
+84 / type 13) through the token in Donation Settings. One task per donor per
+30-day window; failures are retried by the sweep and never block the email.
+
+**Commands (no sends unless explicitly requested):**
+
+```sh
+# send both template previews to one address (no Donation flags, no OP tasks)
+bench --site asset.glia.org execute glia_donations.thank_you.send_previews \
+  --kwargs '{"recipient":"tarek@tarek.org"}'
+
+# backfill: dry run by default (gift-date cutoff 2026-11-01, one per Contact)
+bench --site asset.glia.org execute glia_donations.thank_you.backfill
+# actual run (creates HVD tasks for gifts after the cutoff too)
+bench --site asset.glia.org execute glia_donations.thank_you.backfill \
+  --kwargs '{"dry_run":0}'
+
+# read-only OpenProject token check
+bench --site asset.glia.org execute glia_donations.thank_you.check_openproject
+```
+
 ## Limits / next steps
 
 - Monthly only (the code has quarter/year interval support in the model but the
@@ -103,7 +145,8 @@ secret (`t=<ts>`, `v1=HMAC_SHA256(secret, "<ts>.<payload>")`).
   receipt/billing links.
 - Accounting: charges create `Donation` records, not Payment Entries; booking
   to the ledger is still a separate task (Stripe fees, party accounts).
-- Receipts: optional simple inline email; not the Glia-branded template yet.
+- Receipts: simple inline receipt for our-platform gifts; third-party platforms
+  issue their own receipts. The branded thank-you templates are separate.
 
 ## Licence
 

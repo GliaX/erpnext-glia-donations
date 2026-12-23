@@ -14,6 +14,20 @@ after_install = "glia_donations.install.after_install"
 doc_events = {
 	"Payment Entry": {
 		"on_submit": "glia_donations.donation_from_sales.on_payment_entry_submit",
+	},
+	# Thank-you automation for every Donation, from every source. The hook only
+	# enqueues; it is a no-op until Donation Settings enables it and the
+	# activation timestamp has passed.
+	"Donation": {
+		"after_insert": "glia_donations.thank_you.on_donation_insert",
+	},
+}
+
+# Sweep for donations the insert hook missed or failed to process. No-op unless
+# thank-you automation is enabled with an activation timestamp.
+scheduler_events = {
+	"cron": {
+		"*/15 * * * *": ["glia_donations.thank_you.process_pending"],
 	}
 }
 

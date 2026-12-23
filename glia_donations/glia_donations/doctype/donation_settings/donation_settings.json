@@ -23,6 +23,28 @@
   "cancel_path",
   "receipt_section",
   "send_receipt",
+  "thank_you_section",
+  "thank_you_enabled",
+  "thank_you_activation",
+  "thank_you_one_time_template",
+  "thank_you_recurring_template",
+  "column_break_thankyou",
+  "thank_you_receipt_sources",
+  "thank_you_per_run_limit",
+  "thank_you_backfill_cutoff",
+  "hvd_section",
+  "hvd_threshold",
+  "hvd_due_days",
+  "column_break_hvd",
+  "hvd_per_donor_window_days",
+  "openproject_section",
+  "openproject_enabled",
+  "openproject_url",
+  "openproject_project_id",
+  "column_break_openproject",
+  "openproject_type_id",
+  "openproject_assignee_id",
+  "openproject_api_token",
   "booking_section",
   "booking_enabled",
   "company",
@@ -86,7 +108,7 @@
    "label": "Stripe"
   },
   {
-   "description": "Signing secret (whsec_\u2026) from the Stripe webhook endpoint. The endpoint URL is /api/method/glia_donations.webhooks.stripe_webhook.",
+   "description": "Signing secret (whsec_…) from the Stripe webhook endpoint. The endpoint URL is /api/method/glia_donations.webhooks.stripe_webhook.",
    "fieldname": "stripe_webhook_secret",
    "fieldtype": "Password",
    "label": "Webhook Signing Secret"
@@ -130,6 +152,135 @@
    "fieldname": "send_receipt",
    "fieldtype": "Check",
    "label": "Email a receipt on each successful charge"
+  },
+  {
+   "fieldname": "thank_you_section",
+   "fieldtype": "Section Break",
+   "label": "Thank-you emails"
+  },
+  {
+   "fieldname": "thank_you_enabled",
+   "fieldtype": "Check",
+   "label": "Enable automatic thank-you emails",
+   "default": "0"
+  },
+  {
+   "fieldname": "thank_you_activation",
+   "fieldtype": "Datetime",
+   "label": "Go-live activation (only donations created after this send automatically)",
+   "description": "Leave blank until go-live. Donations created at/after this timestamp are picked up by the thank-you worker and scheduled sweep."
+  },
+  {
+   "fieldname": "thank_you_one_time_template",
+   "fieldtype": "Link",
+   "label": "One-time thank-you template",
+   "options": "Email Template",
+   "default": "Thank you - one time donation auto-reply"
+  },
+  {
+   "fieldname": "thank_you_recurring_template",
+   "fieldtype": "Link",
+   "label": "Recurring thank-you template",
+   "options": "Email Template",
+   "default": "Recurring Giving - Monthly Donor"
+  },
+  {
+   "fieldname": "column_break_thankyou",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "thank_you_receipt_sources",
+   "fieldtype": "Small Text",
+   "label": "Receipt-eligible sources (comma-separated)",
+   "default": "Website",
+   "description": "Only these Donation.source values also get the Glia receipt. Shopify, Patreon and LaunchGood issue their own receipts and get the thank-you only."
+  },
+  {
+   "fieldname": "thank_you_per_run_limit",
+   "fieldtype": "Int",
+   "label": "Maximum donations per scheduled sweep",
+   "default": "200"
+  },
+  {
+   "fieldname": "thank_you_backfill_cutoff",
+   "fieldtype": "Date",
+   "label": "Backfill cutoff (gift date)",
+   "default": "2026-11-01"
+  },
+  {
+   "fieldname": "hvd_section",
+   "fieldtype": "Section Break",
+   "label": "High-value donor follow-up"
+  },
+  {
+   "fieldname": "hvd_threshold",
+   "fieldtype": "Currency",
+   "label": "HVD threshold (CAD)",
+   "options": "default_currency",
+   "default": "1000"
+  },
+  {
+   "fieldname": "hvd_due_days",
+   "fieldtype": "Int",
+   "label": "HVD follow-up due in (days)",
+   "default": "2"
+  },
+  {
+   "fieldname": "column_break_hvd",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "hvd_per_donor_window_days",
+   "fieldtype": "Int",
+   "label": "One HVD task per donor per (days)",
+   "default": "30"
+  },
+  {
+   "fieldname": "openproject_section",
+   "fieldtype": "Section Break",
+   "label": "OpenProject HVD tasks"
+  },
+  {
+   "fieldname": "openproject_enabled",
+   "fieldtype": "Check",
+   "label": "Create OpenProject follow-up tasks",
+   "default": "0"
+  },
+  {
+   "fieldname": "openproject_url",
+   "fieldtype": "Data",
+   "label": "OpenProject URL",
+   "default": "https://project.glia.org"
+  },
+  {
+   "fieldname": "openproject_project_id",
+   "fieldtype": "Int",
+   "label": "Project ID",
+   "default": "84"
+  },
+  {
+   "fieldname": "column_break_openproject",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "openproject_type_id",
+   "fieldtype": "Int",
+   "label": "Work-package type ID",
+   "default": "13"
+  },
+  {
+   "fieldname": "openproject_assignee_id",
+   "fieldtype": "Int",
+   "label": "Assignee user ID",
+   "default": "26"
+  },
+  {
+   "fieldname": "openproject_api_token",
+   "fieldtype": "Password",
+   "label": "API token"
   },
   {
    "collapsible": 1,
@@ -184,7 +335,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-15 02:00:00.000000",
+ "modified": "2026-12-23 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Glia Donations",
  "name": "Donation Settings",
