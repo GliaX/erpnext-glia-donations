@@ -20,7 +20,7 @@ never block the thank-you email.
 from __future__ import annotations
 
 import frappe
-from frappe.utils import add_days, cint, cstr, flt, get_datetime, get_url, now_datetime, today
+from frappe.utils import add_days, cint, cstr, flt, get_datetime, get_url, getdate, now_datetime, today
 
 ONE_TIME_TEMPLATE = "Thank you - one time donation auto-reply"
 RECURRING_TEMPLATE = "Recurring Giving - Monthly Donor"
@@ -262,8 +262,13 @@ def process_donation(donation_name):
 	if not cint(cfg.get("thank_you_enabled")) or not cfg.get("thank_you_activation"):
 		return {"skipped": "disabled"}
 	donation = frappe.get_doc("Donation", donation_name)
-	if get_datetime(donation.creation) < get_datetime(cfg.thank_you_activation):
+	activation = get_datetime(cfg.thank_you_activation)
+	if get_datetime(donation.creation) < activation:
 		return {"skipped": "before activation"}
+	# Historical gifts imported after go-live belong to the backfill, not the
+	# live hook (a late import must not thank a pre-activation / pre-Nov-1 donor).
+	if donation.get("donation_date") and getdate(donation.donation_date) < getdate(activation):
+		return _skip(donation_name, "gift date before activation date; backfill handles historical gifts")
 	if cint(donation.get("thank_you_sent")) or donation.get("thank_you_status") == "Sent":
 		return {"skipped": "already sent"}
 	if donation.get("thank_you_status") == "Sending":
@@ -322,6 +327,8 @@ def on_donation_insert(doc, method=None):
 		if not activation:
 			return
 		if get_datetime(doc.creation) < get_datetime(activation):
+			return
+		if doc.get("donation_date") and getdate(doc.donation_date) < getdate(activation):
 			return
 		frappe.enqueue(
 			"glia_donations.thank_you.process_donation",
